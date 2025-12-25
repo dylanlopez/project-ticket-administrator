@@ -1,0 +1,106 @@
+// 1. ENUMS: Definimos tipos estrictos para evitar "strings mágicos"
+enum UserRole {
+  ADMIN
+  AGENT
+  USER
+}
+
+enum TicketStatus {
+  NEW
+  OPEN
+  IN_PROGRESS
+  PENDING_USER
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// 2. MODELOS (TABLAS)
+
+model User {
+  id            String    @id @default(uuid()) // Usamos UUID, no Auto-Increment
+  email         String    @unique
+  passwordHash  String
+  fullName      String
+  role          UserRole  @default(USER)
+  isActive      Boolean   @default(true) // Soft Delete: nunca borres usuarios, desactívalos.
+  
+  // Relaciones
+  ticketsCreated Ticket[]  @relation("TicketRequester")
+  ticketsAssigned Ticket[] @relation("TicketAssignee")
+  comments       Comment[]
+  auditLogs      AuditLog[] // Acciones que este usuario realizó
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Ticket {
+  id            String       @id @default(uuid())
+  ticketNumber  Int          @default(autoincrement()) // Un ID corto legible para humanos (ej: #1024)
+  title         String
+  description   String       @db.Text // Texto largo
+  status        TicketStatus @default(NEW)
+  priority      Priority     @default(MEDIUM)
+  
+  // Relaciones
+  requesterId   String
+  requester     User         @relation("TicketRequester", fields: [requesterId], references: [id])
+  
+  assigneeId    String?      // Puede ser nulo si nadie lo ha tomado aún
+  assignee      User?        @relation("TicketAssignee", fields: [assigneeId], references: [id])
+
+  comments      Comment[]
+  auditLogs     AuditLog[]
+  tags          Tag[]        // Relación Many-to-Many implícita
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  
+  // Índices para búsquedas rápidas (Vital para Seniority)
+  @@index([status])
+  @@index([assigneeId])
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  content     String   @db.Text
+  isInternal  Boolean  @default(false) // LA CLAVE: True = Solo agentes pueden verlo
+  
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+// El toque "Senior": Historial de cambios inmutable
+model AuditLog {
+  id          String   @id @default(uuid())
+  action      String   // Ej: "STATUS_CHANGE", "PRIORITY_CHANGE"
+  field       String?  // Ej: "status"
+  oldValue    String?  // Ej: "OPEN"
+  newValue    String?  // Ej: "RESOLVED"
+  
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  
+  actorId     String   // Quién hizo el cambio
+  actor       User     @relation(fields: [actorId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model Tag {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  tickets Ticket[]
+}

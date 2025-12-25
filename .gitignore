@@ -1,0 +1,69 @@
+# ------------------------------------------------------
+# 1. DEPENDENCIAS Y SISTEMA
+# ------------------------------------------------------
+# Ignorar node_modules en la raíz y en cualquier subcarpeta
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json # OPCIONAL: Solo si usas Yarn/Pnpm, si usas npm déjalo.
+
+# Archivos del Sistema Operativo (Basura)
+.DS_Store
+Thumbs.db
+.os
+
+# IDEs y Editores (Configuraciones personales)
+.idea/
+.vscode/
+*.swp
+*.suo
+*.ntvs
+*.njsproj
+*.sln
+
+# ------------------------------------------------------
+# 2. SEGURIDAD Y VARIABLES DE ENTORNO (CRÍTICO)
+# ------------------------------------------------------
+# Nunca subir claves API, contraseñas de DB, etc.
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# EXCEPCIÓN: ¡Sí queremos subir el ejemplo!
+!.env.example
+
+# ------------------------------------------------------
+# 3. BACKEND (NESTJS)
+# ------------------------------------------------------
+# Build de producción
+/backend/dist/
+/backend/build/
+
+# Testing coverage reports
+/backend/coverage/
+
+# ------------------------------------------------------
+# 4. FRONTEND (REACT + VITE)
+# ------------------------------------------------------
+# Build de producción
+/frontend/dist/
+/frontend/dist-ssr/
+
+# Editor local de Vite
+*.local
+
+# Testing coverage
+/frontend/coverage/
+
+# ------------------------------------------------------
+# 5. VARIOS / LOGS
+# ------------------------------------------------------
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
